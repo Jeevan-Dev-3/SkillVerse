@@ -1,0 +1,52 @@
+<!-- views/projects/list.ejs -->
+<div class="projects-page">
+  <div class="page-header">
+    <h1 class="page-title"><i class="fas fa-code-branch"></i> Projects</h1>
+    <a href="/projects/new" class="btn btn-primary"><i class="fas fa-plus"></i> New Project</a>
+  </div>
+
+  <!-- Filters -->
+  <div class="card filter-bar">
+    <form action="/projects" method="GET" class="filter-form">
+      <input name="skill" value="<%= skill %>" placeholder="Filter by skill..."/>
+      <select name="status">
+        <option value="">All Status</option>
+        <option value="open" <%= status==='open'?'selected':'' %>>Open</option>
+        <option value="in-progress" <%= status==='in-progress'?'selected':'' %>>In Progress</option>
+        <option value="completed" <%= status==='completed'?'selected':'' %>>Completed</option>
+      </select>
+      <button class="btn btn-outline btn-sm">Filter</button>
+      <a href="/projects" class="btn btn-outline btn-sm">Clear</a>
+    </form>
+  </div>
+
+  <% if(!projects.length){ %>
+  <div class="card empty-state">
+    <div class="empty-icon">🚀</div>
+    <p>No projects found. <a href="/projects/new">Create the first one!</a></p>
+  </div>
+  <% } %>
+
+  <div class="projects-grid">
+    <% projects.forEach(p => { %>
+    <div class="card project-card">
+      <div class="project-card-header">
+        <span class="status-badge status-<%= p.status %>"><%= p.status %></span>
+        <span class="text-muted small"><i class="fas fa-users"></i> <%= p.teamMembers.length %>/<%= p.teamSize %></span>
+      </div>
+      <h3 class="project-title"><a href="/projects/<%= p._id %>"><%= p.title %></a></h3>
+      <p class="project-desc"><%= p.description.substring(0,120) %><%= p.description.length>120?'…':'' %></p>
+      <div class="skill-chips mt-8">
+        <% p.requiredSkills.forEach(s => { %><span class="chip chip-blue"><%= s %></span><% }) %>
+      </div>
+      <div class="project-footer">
+        <div class="project-owner">
+          <img src="<%= p.createdBy.profilePicture||'/images/default-avatar.png' %>" class="xs-avatar"/>
+          <a href="/profile/<%= p.createdBy._id %>" class="text-muted small"><%= p.createdBy.fullName %></a>
+        </div>
+        <a href="/projects/<%= p._id %>" class="btn btn-sm btn-outline">View →</a>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+</div>

@@ -1,0 +1,32 @@
+<!-- views/auth/login.ejs -->
+<div class="auth-page">
+  <div class="auth-hero">
+    <h1>⚡ SkillVerse</h1>
+    <p>Your university's professional network for skills, projects, and opportunities.</p>
+    <ul class="auth-features">
+      <li><i class="fas fa-check-circle"></i> Showcase your skills</li>
+      <li><i class="fas fa-check-circle"></i> Collaborate on projects</li>
+      <li><i class="fas fa-check-circle"></i> Exchange skills with peers</li>
+      <li><i class="fas fa-check-circle"></i> Find opportunities</li>
+    </ul>
+  </div>
+
+  <div class="auth-card">
+    <h2>Welcome back</h2>
+    <% if (error) { %>
+      <div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> <%= error %></div>
+    <% } %>
+    <form action="/login" method="POST" class="auth-form">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" placeholder="you@university.edu" required/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Your password" required/>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+    </form>
+    <p class="auth-switch">New to SkillVerse? <a href="/register">Create account</a></p>
+  </div>
+</div>

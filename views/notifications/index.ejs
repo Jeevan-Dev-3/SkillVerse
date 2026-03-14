@@ -1,0 +1,21 @@
+<!-- views/notifications/index.ejs -->
+<div class="notif-page" style="max-width:700px;margin:0 auto">
+  <h1 class="page-title"><i class="fas fa-bell"></i> Notifications</h1>
+  <% if(!notifications.length){ %>
+  <div class="card empty-state"><div class="empty-icon">🔔</div><p>No notifications yet.</p></div>
+  <% } %>
+  <% notifications.forEach(n => { %>
+  <div class="card notif-card <%= n.read ? '' : 'notif-unread' %>">
+    <% if(n.sender){ %>
+    <img src="<%= n.sender.profilePicture||'/images/default-avatar.png' %>" class="sm-avatar"/>
+    <% }else{ %>
+    <div class="notif-sys-icon"><i class="fas fa-bell"></i></div>
+    <% } %>
+    <div class="notif-body">
+      <p><%= n.message %></p>
+      <span class="text-muted xs-text"><%= new Date(n.createdAt).toLocaleString() %></span>
+    </div>
+    <% if(n.link){ %><a href="<%= n.link %>" class="btn btn-sm btn-outline">View</a><% } %>
+  </div>
+  <% }) %>
+</div>

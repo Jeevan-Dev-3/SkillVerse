@@ -1,0 +1,38 @@
+<!-- views/profile/search.ejs -->
+<div class="search-page">
+  <div class="card">
+    <form action="/profile/search" method="GET" class="search-bar-lg">
+      <i class="fas fa-search"></i>
+      <input name="q" value="<%= q %>" placeholder="Search by name, skill, or university..." autofocus/>
+      <button class="btn btn-primary">Search</button>
+    </form>
+  </div>
+
+  <% if(q){ %>
+    <p class="search-count"><%= users.length %> result<%= users.length !== 1 ? 's' : '' %> for "<strong><%= q %></strong>"</p>
+  <% } %>
+
+  <div class="search-results">
+    <% users.forEach(u => { %>
+    <div class="card search-result-card">
+      <a href="/profile/<%= u._id %>">
+        <img src="<%= u.profilePicture || '/images/default-avatar.png' %>" class="md-avatar"/>
+      </a>
+      <div class="search-info">
+        <a href="/profile/<%= u._id %>" class="fw-600 text-dark"><%= u.fullName %></a>
+        <p class="text-muted"><%= u.headline %></p>
+        <p class="text-muted small"><i class="fas fa-university"></i> <%= u.university %></p>
+        <div class="skill-chips">
+          <% (u.skills||[]).slice(0,4).forEach(s => { %><span class="chip"><%= s.name %></span><% }) %>
+        </div>
+      </div>
+      <form action="/connections/request/<%= u._id %>" method="POST">
+        <button class="btn btn-outline btn-sm"><i class="fas fa-user-plus"></i> Connect</button>
+      </form>
+    </div>
+    <% }) %>
+    <% if(q && !users.length){ %>
+    <div class="card empty-state"><div class="empty-icon">🔍</div><p>No users found for "<%= q %>"</p></div>
+    <% } %>
+  </div>
+</div>

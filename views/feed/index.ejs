@@ -1,0 +1,160 @@
+<!-- views/feed/index.ejs -->
+<div class="feed-layout">
+
+  <!-- LEFT: Mini profile card -->
+  <aside class="sidebar sidebar-left">
+    <div class="card mini-profile">
+      <div class="mini-cover"></div>
+      <a href="/profile/<%= currentUser.id %>">
+        <img src="<%= currentUser.profilePicture || '/images/default-avatar.png' %>" class="mini-avatar"/>
+      </a>
+      <div class="mini-info">
+        <a href="/profile/<%= currentUser.id %>" class="fw-600"><%= currentUser.fullName %></a>
+        <p class="text-muted capitalize"><%= currentUser.role %></p>
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="/profile/<%= currentUser.id %>"><i class="fas fa-user"></i> My Profile</a></li>
+        <li><a href="/connections"><i class="fas fa-users"></i> My Network</a></li>
+        <li><a href="/projects"><i class="fas fa-code-branch"></i> Projects</a></li>
+        <li><a href="/skills/exchange"><i class="fas fa-exchange-alt"></i> Skill Exchange</a></li>
+        <% if (currentUser.role === 'faculty') { %>
+        <li><a href="/faculty/dashboard"><i class="fas fa-chalkboard-teacher"></i> Dashboard</a></li>
+        <% } %>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- CENTER: Feed -->
+  <div class="feed-center">
+
+    <!-- Create Post -->
+    <div class="card create-post">
+      <div class="create-post-trigger" onclick="toggleEl('postForm')">
+        <img src="<%= currentUser.profilePicture || '/images/default-avatar.png' %>" class="sm-avatar"/>
+        <button class="post-placeholder">Share something with your network...</button>
+      </div>
+      <div id="postForm" class="hidden">
+        <form action="/feed/post" method="POST">
+          <textarea name="content" placeholder="What's on your mind? Share achievements, updates, ideas..." rows="4" maxlength="3000" id="postContent" required></textarea>
+          <div class="form-group mt-8">
+            <input type="text" name="tags" placeholder="Add tags: python, ml, web-dev (comma separated)" class="tag-input"/>
+          </div>
+          <div class="post-actions-bar">
+            <span class="char-count" id="charCount">0/3000</span>
+            <div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="toggleEl('postForm')">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">Post</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Posts -->
+    <% if (!posts.length) { %>
+    <div class="card empty-state">
+      <div class="empty-icon">🎉</div>
+      <p>No posts yet — connect with classmates or make your first post!</p>
+    </div>
+    <% } %>
+
+    <% posts.forEach(post => { %>
+    <div class="card post-card">
+      <div class="post-header">
+        <a href="/profile/<%= post.author._id %>">
+          <img src="<%= post.author.profilePicture || '/images/default-avatar.png' %>" class="sm-avatar"/>
+        </a>
+        <div class="post-meta">
+          <a href="/profile/<%= post.author._id %>" class="fw-600"><%= post.author.fullName %></a>
+          <span class="text-muted small"><%= post.author.headline %></span>
+          <span class="text-muted small">
+            <%= new Date(post.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) %>
+          </span>
+        </div>
+        <% if (currentUser.id === post.author._id.toString()) { %>
+        <form action="/feed/<%= post._id %>?_method=DELETE" method="POST" class="ml-auto">
+          <button class="btn-icon" title="Delete"><i class="fas fa-trash-alt"></i></button>
+        </form>
+        <% } %>
+      </div>
+
+      <div class="post-body">
+        <p class="post-text"><%= post.content %></p>
+        <% if (post.tags && post.tags.length) { %>
+        <div class="post-tags">
+          <% post.tags.forEach(t => { %><span class="tag">#<%= t %></span><% }) %>
+        </div>
+        <% } %>
+      </div>
+
+      <div class="post-stats">
+        <span><i class="fas fa-thumbs-up"></i> <%= post.likeCount %></span>
+        <span><%= post.comments.length %> comments</span>
+      </div>
+      <hr class="divider"/>
+      <div class="post-actions">
+        <form action="/feed/<%= post._id %>/like" method="POST">
+          <button class="btn-action <%= post.isLiked ? 'active' : '' %>">
+            <i class="<%= post.isLiked ? 'fas' : 'far' %> fa-thumbs-up"></i>
+            <%= post.isLiked ? 'Liked' : 'Like' %>
+          </button>
+        </form>
+        <button class="btn-action" onclick="toggleEl('comments-<%= post._id %>')">
+          <i class="far fa-comment"></i> Comment
+        </button>
+        <a href="/messages" class="btn-action"><i class="fas fa-share"></i> Share</a>
+      </div>
+
+      <div id="comments-<%= post._id %>" class="comments-wrap hidden">
+        <% post.comments.forEach(c => { %>
+        <div class="comment-row">
+          <img src="<%= c.author.profilePicture || '/images/default-avatar.png' %>" class="xs-avatar"/>
+          <div class="comment-bubble">
+            <strong><%= c.author.fullName %></strong>
+            <p><%= c.text %></p>
+          </div>
+        </div>
+        <% }) %>
+        <form action="/feed/<%= post._id %>/comment" method="POST" class="comment-form">
+          <img src="<%= currentUser.profilePicture || '/images/default-avatar.png' %>" class="xs-avatar"/>
+          <input name="text" placeholder="Write a comment..." class="comment-input" required/>
+          <button type="submit" class="btn btn-primary btn-sm">Reply</button>
+        </form>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+
+  <!-- RIGHT: Suggestions -->
+  <aside class="sidebar sidebar-right">
+    <div class="card">
+      <h3 class="sidebar-title">People to Connect</h3>
+      <% if (!suggestions.length) { %><p class="text-muted small">You're all connected!</p><% } %>
+      <% suggestions.forEach(s => { %>
+      <div class="suggestion">
+        <a href="/profile/<%= s._id %>">
+          <img src="<%= s.profilePicture || '/images/default-avatar.png' %>" class="sm-avatar"/>
+        </a>
+        <div class="suggestion-info">
+          <a href="/profile/<%= s._id %>" class="fw-600 small"><%= s.fullName %></a>
+          <p class="text-muted xs-text"><%= s.headline %></p>
+        </div>
+        <form action="/connections/request/<%= s._id %>" method="POST">
+          <button class="btn btn-sm btn-outline">Connect</button>
+        </form>
+      </div>
+      <% }) %>
+    </div>
+
+    <div class="card">
+      <h3 class="sidebar-title">Quick Links</h3>
+      <ul class="quick-links">
+        <li><a href="/projects/new"><i class="fas fa-plus"></i> New Project</a></li>
+        <li><a href="/skills/exchange"><i class="fas fa-exchange-alt"></i> Exchange Skills</a></li>
+        <li><a href="/faculty/opportunities"><i class="fas fa-briefcase"></i> Opportunities</a></li>
+        <li><a href="/notifications"><i class="fas fa-bell"></i> Notifications</a></li>
+      </ul>
+    </div>
+  </aside>
+
+</div>

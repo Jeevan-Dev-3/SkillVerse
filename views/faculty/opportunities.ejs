@@ -1,0 +1,56 @@
+<!-- views/faculty/opportunities.ejs -->
+<div class="opportunities-page">
+  <h1 class="page-title"><i class="fas fa-briefcase"></i> Opportunities Board</h1>
+
+  <div class="card filter-bar">
+    <form action="/faculty/opportunities" method="GET" class="filter-form">
+      <select name="type">
+        <option value="">All Types</option>
+        <option value="internship" <%= type==='internship'?'selected':'' %>>Internship</option>
+        <option value="research" <%= type==='research'?'selected':'' %>>Research</option>
+        <option value="hackathon" <%= type==='hackathon'?'selected':'' %>>Hackathon</option>
+        <option value="scholarship" <%= type==='scholarship'?'selected':'' %>>Scholarship</option>
+        <option value="project" <%= type==='project'?'selected':'' %>>Project</option>
+      </select>
+      <button class="btn btn-outline btn-sm">Filter</button>
+      <a href="/faculty/opportunities" class="btn btn-outline btn-sm">All</a>
+    </form>
+  </div>
+
+  <% if(!opportunities.length){ %>
+  <div class="card empty-state"><div class="empty-icon">💼</div><p>No opportunities posted yet.</p></div>
+  <% } %>
+
+  <div class="opp-grid">
+    <% opportunities.forEach(o => { %>
+    <div class="card opp-card">
+      <div class="opp-card-top">
+        <span class="opp-badge opp-<%= o.type %>"><%= o.type %></span>
+        <% if(o.deadline){ %><span class="text-muted xs-text">Due: <%= new Date(o.deadline).toLocaleDateString() %></span><% } %>
+      </div>
+      <h3 class="opp-title"><%= o.title %></h3>
+      <p class="text-muted small"><%= o.description.substring(0,150) %><%= o.description.length>150?'…':'' %></p>
+      <div class="opp-poster-row">
+        <a href="/profile/<%= o.postedBy._id %>">
+          <img src="<%= o.postedBy.profilePicture||'/images/default-avatar.png' %>" class="xs-avatar"/>
+          <span class="text-muted small"><%= o.postedBy.fullName %></span>
+        </a>
+      </div>
+      <div class="opp-footer">
+        <span class="text-muted xs-text"><i class="fas fa-user-check"></i> <%= o.applicants.length %> applied</span>
+        <div>
+          <% if(o.link){ %><a href="<%= o.link %>" target="_blank" class="btn btn-sm btn-outline">Details</a><% } %>
+          <% if(o.hasApplied){ %>
+            <span class="btn btn-sm btn-success-soft"><i class="fas fa-check"></i> Applied</span>
+          <% }else{ %>
+            <form action="/faculty/opportunities/<%= o._id %>/apply" method="POST" style="display:inline">
+              <button class="btn btn-sm btn-primary">Apply</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+
+</div>

@@ -1,0 +1,41 @@
+<!-- views/connections/index.ejs -->
+<div class="connections-page">
+  <h1 class="page-title"><i class="fas fa-users"></i> My Network</h1>
+
+  <% if(pendingRequests.length){ %>
+  <div class="card mb-16">
+    <h2 class="section-title">Pending Requests <span class="badge-count"><%= pendingRequests.length %></span></h2>
+    <% pendingRequests.forEach(r => { %>
+    <div class="request-row">
+      <a href="/profile/<%= r.from._id %>"><img src="<%= r.from.profilePicture||'/images/default-avatar.png' %>" class="md-avatar"/></a>
+      <div class="flex-1">
+        <a href="/profile/<%= r.from._id %>" class="fw-600"><%= r.from.fullName %></a>
+        <p class="text-muted small"><%= r.from.headline %></p>
+      </div>
+      <div class="request-btns">
+        <form action="/connections/accept/<%= r._id %>" method="POST"><button class="btn btn-primary btn-sm">Accept</button></form>
+        <form action="/connections/reject/<%= r._id %>" method="POST"><button class="btn btn-outline btn-sm">Ignore</button></form>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+
+  <div class="card">
+    <h2 class="section-title">Connections <span class="badge-count"><%= connections.length %></span></h2>
+    <% if(!connections.length){ %><div class="empty-state"><div class="empty-icon">🤝</div><p>No connections yet. <a href="/profile/search">Find people to connect with.</a></p></div><% } %>
+    <div class="conn-grid">
+      <% connections.forEach(c => { %>
+      <div class="conn-card">
+        <a href="/profile/<%= c._id %>"><img src="<%= c.profilePicture||'/images/default-avatar.png' %>" class="conn-avatar"/></a>
+        <div class="conn-info">
+          <a href="/profile/<%= c._id %>" class="fw-600"><%= c.fullName %></a>
+          <p class="text-muted small"><%= c.headline %></p>
+          <p class="text-muted xs-text"><%= c.university %></p>
+        </div>
+        <a href="/messages/<%= c._id %>" class="btn btn-sm btn-outline mt-8"><i class="fas fa-comment"></i> Message</a>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</div>

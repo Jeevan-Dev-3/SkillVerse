@@ -1,0 +1,89 @@
+<!-- views/projects/details.ejs -->
+<div class="project-details-page">
+
+  <div class="card project-detail-header">
+    <div class="project-detail-top">
+      <div>
+        <span class="status-badge status-<%= project.status %>"><%= project.status %></span>
+        <h1 class="project-detail-title"><%= project.title %></h1>
+        <p class="text-muted">By <a href="/profile/<%= project.createdBy._id %>"><%= project.createdBy.fullName %></a></p>
+        <% if(project.mentor){ %>
+        <p class="mentor-tag"><i class="fas fa-chalkboard-teacher"></i> Mentored by <%= project.mentor.fullName %></p>
+        <% } %>
+      </div>
+      <div class="project-detail-actions">
+        <% if(isOwner){ %>
+          <form action="/projects/<%= project._id %>/status" method="POST" class="inline-form">
+            <select name="status" onchange="this.form.submit()">
+              <option value="open" <%= project.status==='open'?'selected':'' %>>Open</option>
+              <option value="in-progress" <%= project.status==='in-progress'?'selected':'' %>>In Progress</option>
+              <option value="completed" <%= project.status==='completed'?'selected':'' %>>Completed</option>
+            </select>
+          </form>
+        <% }else if(isMember){ %>
+          <span class="btn btn-success-soft"><i class="fas fa-check"></i> You're a member</span>
+        <% }else if(hasPending){ %>
+          <span class="btn btn-outline disabled">Request Sent</span>
+        <% }else if(project.status==='open'){ %>
+          <button class="btn btn-primary" onclick="toggleEl('joinForm')"><i class="fas fa-user-plus"></i> Request to Join</button>
+        <% } %>
+      </div>
+    </div>
+
+    <div id="joinForm" class="hidden mt-16">
+      <form action="/projects/<%= project._id %>/join" method="POST" class="sub-form">
+        <textarea name="message" placeholder="Tell the project owner why you'd like to join..." rows="3"></textarea>
+        <button class="btn btn-primary btn-sm">Send Request</button>
+      </form>
+    </div>
+
+    <p class="project-description"><%= project.description %></p>
+
+    <div class="project-meta-row">
+      <div>
+        <h4>Required Skills</h4>
+        <div class="skill-chips"><% project.requiredSkills.forEach(s => { %><span class="chip chip-blue"><%= s %></span><% }) %></div>
+      </div>
+      <div class="project-links">
+        <% if(project.githubLink){ %><a href="<%= project.githubLink %>" target="_blank" class="btn btn-sm btn-outline"><i class="fab fa-github"></i> GitHub</a><% } %>
+        <% if(project.demoLink){ %><a href="<%= project.demoLink %>" target="_blank" class="btn btn-sm btn-outline"><i class="fas fa-external-link-alt"></i> Demo</a><% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="project-columns">
+    <!-- Team Members -->
+    <div class="card section-card">
+      <h2 class="section-title">Team (<%= project.teamMembers.length %>/<%= project.teamSize %>)</h2>
+      <% project.teamMembers.forEach(m => { %>
+      <div class="member-row">
+        <a href="/profile/<%= m._id %>"><img src="<%= m.profilePicture||'/images/default-avatar.png' %>" class="sm-avatar"/></a>
+        <div>
+          <a href="/profile/<%= m._id %>" class="fw-600"><%= m.fullName %></a>
+          <p class="text-muted small"><%= m.headline %></p>
+        </div>
+        <% if(m._id.toString()===project.createdBy._id.toString()){ %><span class="chip chip-gold">Owner</span><% } %>
+      </div>
+      <% }) %>
+    </div>
+
+    <!-- Join Requests (owner only) -->
+    <% if(isOwner && project.joinRequests.some(r => r.status==='pending')){ %>
+    <div class="card section-card">
+      <h2 class="section-title">Join Requests</h2>
+      <% project.joinRequests.filter(r => r.status==='pending').forEach(r => { %>
+      <div class="request-row">
+        <a href="/profile/<%= r.from._id %>"><img src="<%= r.from.profilePicture||'/images/default-avatar.png' %>" class="sm-avatar"/></a>
+        <div class="flex-1">
+          <a href="/profile/<%= r.from._id %>" class="fw-600"><%= r.from.fullName %></a>
+          <p class="text-muted small"><%= r.message||'No message.' %></p>
+        </div>
+        <form action="/projects/<%= project._id %>/join/<%= r._id %>/accept" method="POST"><button class="btn btn-primary btn-sm">Accept</button></form>
+        <form action="/projects/<%= project._id %>/join/<%= r._id %>/reject" method="POST"><button class="btn btn-outline btn-sm">Reject</button></form>
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+  </div>
+
+</div>

@@ -1,0 +1,218 @@
+<!-- views/profile/view.ejs -->
+<div class="profile-page">
+
+  <!-- Cover + Avatar -->
+  <div class="profile-cover-section">
+    <div class="cover-img" style="background-image:url('<%= profileUser.coverImage || '/images/default-cover.jpg' %>')"></div>
+    <div class="avatar-wrapper">
+      <img src="<%= profileUser.profilePicture || '/images/default-avatar.png' %>" class="profile-avatar"/>
+    </div>
+  </div>
+
+  <!-- Info Bar -->
+  <div class="card profile-info-bar">
+    <div>
+      <h1 class="profile-name"><%= profileUser.fullName %></h1>
+      <p class="profile-headline"><%= profileUser.headline %></p>
+      <p class="profile-sub">
+        <% if(profileUser.university){ %><i class="fas fa-university"></i> <%= profileUser.university %> &ensp;<% } %>
+        <% if(profileUser.location){ %><i class="fas fa-map-marker-alt"></i> <%= profileUser.location %><% } %>
+      </p>
+      <p class="text-muted small">
+        <a href="/connections" class="link-subtle"><%= profileUser.connections.length %> connections</a>
+        <% if(!isOwnProfile && mutualCount){ %>&bull; <%= mutualCount %> mutual<% } %>
+      </p>
+      <% if(profileUser.interests && profileUser.interests.length){ %>
+      <div class="interests-row">
+        <% profileUser.interests.forEach(i => { %><span class="chip"><%= i %></span><% }) %>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="profile-action-col">
+      <% if(isOwnProfile){ %>
+        <a href="/profile/<%= profileUser._id %>/edit" class="btn btn-outline"><i class="fas fa-edit"></i> Edit Profile</a>
+      <% } else if(isConnected){ %>
+        <span class="btn btn-success-soft"><i class="fas fa-check"></i> Connected</span>
+        <a href="/messages/<%= profileUser._id %>" class="btn btn-primary"><i class="fas fa-comment"></i> Message</a>
+      <% } else if(hasPendingRequest){ %>
+        <span class="btn btn-outline disabled">Request Sent</span>
+      <% } else { %>
+        <form action="/connections/request/<%= profileUser._id %>" method="POST">
+          <button class="btn btn-primary"><i class="fas fa-user-plus"></i> Connect</button>
+        </form>
+        <a href="/messages/<%= profileUser._id %>" class="btn btn-outline"><i class="fas fa-comment"></i> Message</a>
+      <% } %>
+
+      <div class="social-icons">
+        <% if(profileUser.socialLinks?.github){ %>
+          <a href="<%= profileUser.socialLinks.github %>" target="_blank" class="social-icon github"><i class="fab fa-github"></i></a>
+        <% } %>
+        <% if(profileUser.socialLinks?.linkedin){ %>
+          <a href="<%= profileUser.socialLinks.linkedin %>" target="_blank" class="social-icon linkedin"><i class="fab fa-linkedin"></i></a>
+        <% } %>
+        <% if(profileUser.socialLinks?.portfolio){ %>
+          <a href="<%= profileUser.socialLinks.portfolio %>" target="_blank" class="social-icon portfolio"><i class="fas fa-globe"></i></a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-body">
+    <div class="profile-left">
+
+      <!-- About -->
+      <% if(profileUser.bio){ %>
+      <div class="card section-card">
+        <h2 class="section-title">About</h2>
+        <p><%= profileUser.bio %></p>
+      </div>
+      <% } %>
+
+      <!-- Experience -->
+      <div class="card section-card">
+        <div class="section-header">
+          <h2 class="section-title">Experience</h2>
+          <% if(isOwnProfile){ %><button class="btn-icon" onclick="toggleEl('expForm')"><i class="fas fa-plus"></i></button><% } %>
+        </div>
+        <% if(isOwnProfile){ %>
+        <form id="expForm" action="/profile/experience/add" method="POST" class="sub-form hidden">
+          <div class="form-grid-2">
+            <input name="company" placeholder="Company" required/>
+            <input name="role" placeholder="Your Role" required/>
+          </div>
+          <div class="form-grid-2">
+            <input type="date" name="startDate"/>
+            <input type="date" name="endDate"/>
+          </div>
+          <label class="checkbox-label"><input type="checkbox" name="current" value="true"/> Currently working</label>
+          <textarea name="description" placeholder="Description..." rows="2"></textarea>
+          <button class="btn btn-primary btn-sm">Add</button>
+        </form>
+        <% } %>
+        <% profileUser.experience.forEach(e => { %>
+        <div class="exp-row">
+          <div class="exp-icon"><i class="fas fa-briefcase"></i></div>
+          <div class="exp-body">
+            <h4><%= e.role %></h4>
+            <p class="text-muted"><%= e.company %></p>
+            <p class="text-muted small">
+              <%= e.startDate ? new Date(e.startDate).getFullYear() : '' %>
+              <%= e.current ? '– Present' : (e.endDate ? '– ' + new Date(e.endDate).getFullYear() : '') %>
+            </p>
+            <% if(e.description){ %><p class="mt-4"><%= e.description %></p><% } %>
+          </div>
+          <% if(isOwnProfile){ %>
+          <form action="/profile/experience/<%= e._id %>?_method=DELETE" method="POST">
+            <button class="btn-icon text-danger"><i class="fas fa-times"></i></button>
+          </form>
+          <% } %>
+        </div>
+        <% }) %>
+        <% if(!profileUser.experience.length){ %><p class="text-muted small">No experience added.</p><% } %>
+      </div>
+
+      <!-- Achievements -->
+      <div class="card section-card">
+        <div class="section-header">
+          <h2 class="section-title">Achievements</h2>
+          <% if(isOwnProfile){ %><button class="btn-icon" onclick="toggleEl('achForm')"><i class="fas fa-plus"></i></button><% } %>
+        </div>
+        <% if(isOwnProfile){ %>
+        <form id="achForm" action="/profile/achievements/add" method="POST" class="sub-form hidden">
+          <select name="type" required>
+            <option value="certification">Certification</option>
+            <option value="award">Award</option>
+            <option value="hackathon">Hackathon</option>
+            <option value="internship">Internship</option>
+          </select>
+          <input name="title" placeholder="Title" required/>
+          <input name="organization" placeholder="Organization"/>
+          <input type="date" name="date"/>
+          <textarea name="description" placeholder="Description..." rows="2"></textarea>
+          <button class="btn btn-primary btn-sm">Add</button>
+        </form>
+        <% } %>
+        <% profileUser.achievements.forEach(a => { %>
+        <div class="ach-row">
+          <span class="ach-icon <%= a.type %>">
+            <% if(a.type==='certification'){ %><i class="fas fa-certificate"></i>
+            <% }else if(a.type==='hackathon'){ %><i class="fas fa-laptop-code"></i>
+            <% }else if(a.type==='award'){ %><i class="fas fa-trophy"></i>
+            <% }else{ %><i class="fas fa-briefcase"></i><% } %>
+          </span>
+          <div class="flex-1">
+            <h4><%= a.title %></h4>
+            <% if(a.organization){ %><p class="text-muted small"><%= a.organization %></p><% } %>
+          </div>
+          <% if(isOwnProfile){ %>
+          <form action="/profile/achievements/<%= a._id %>?_method=DELETE" method="POST">
+            <button class="btn-icon text-danger"><i class="fas fa-times"></i></button>
+          </form>
+          <% } %>
+        </div>
+        <% }) %>
+        <% if(!profileUser.achievements.length){ %><p class="text-muted small">No achievements added.</p><% } %>
+      </div>
+
+    </div>
+
+    <div class="profile-right">
+
+      <!-- Skills -->
+      <div class="card section-card">
+        <div class="section-header">
+          <h2 class="section-title">Skills</h2>
+          <% if(isOwnProfile){ %><button class="btn-icon" onclick="toggleEl('skillForm')"><i class="fas fa-plus"></i></button><% } %>
+        </div>
+        <% if(isOwnProfile){ %>
+        <form id="skillForm" action="/profile/skills/add" method="POST" class="sub-form hidden">
+          <input name="skillName" placeholder="e.g. Python, React, ML" required/>
+          <select name="level">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate" selected>Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+          <button class="btn btn-primary btn-sm">Add Skill</button>
+        </form>
+        <% } %>
+        <% profileUser.skills.forEach(s => { %>
+        <div class="skill-row">
+          <div class="skill-left">
+            <span class="skill-name"><%= s.name %></span>
+            <span class="skill-level level-<%= s.level %>"><%= s.level %></span>
+          </div>
+          <div class="skill-right">
+            <span class="endorse-count"><i class="fas fa-thumbs-up"></i> <%= s.endorsements.length %></span>
+            <% if(!isOwnProfile){ %>
+            <form action="/profile/<%= profileUser._id %>/skills/<%= s._id %>/endorse" method="POST">
+              <button class="btn btn-xs btn-outline">Endorse</button>
+            </form>
+            <% } else { %>
+            <form action="/profile/skills/<%= s._id %>?_method=DELETE" method="POST">
+              <button class="btn-icon text-danger"><i class="fas fa-times"></i></button>
+            </form>
+            <% } %>
+          </div>
+        </div>
+        <% }) %>
+        <% if(!profileUser.skills.length){ %><p class="text-muted small">No skills added.</p><% } %>
+      </div>
+
+      <!-- Connections preview -->
+      <div class="card section-card">
+        <h2 class="section-title">Connections <span class="badge-count"><%= profileUser.connections.length %></span></h2>
+        <div class="conn-preview">
+          <% profileUser.connections.slice(0,8).forEach(c => { %>
+          <a href="/profile/<%= c._id %>" title="<%= c.fullName %>">
+            <img src="<%= c.profilePicture || '/images/default-avatar.png' %>" class="sm-avatar"/>
+          </a>
+          <% }) %>
+        </div>
+        <a href="/connections" class="link-small">View all →</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>

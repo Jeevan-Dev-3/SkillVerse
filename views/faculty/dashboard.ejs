@@ -1,0 +1,70 @@
+<!-- views/faculty/dashboard.ejs -->
+<div class="faculty-page">
+  <h1 class="page-title"><i class="fas fa-chalkboard-teacher"></i> Faculty Dashboard</h1>
+
+  <div class="dashboard-grid">
+
+    <!-- Post Opportunity -->
+    <div class="card">
+      <h2 class="section-title">Post Opportunity</h2>
+      <form action="/faculty/opportunity" method="POST" class="sub-form">
+        <input name="title" placeholder="Opportunity Title" required/>
+        <select name="type">
+          <option value="internship">Internship</option>
+          <option value="research">Research</option>
+          <option value="hackathon">Hackathon</option>
+          <option value="scholarship">Scholarship</option>
+          <option value="project">Project</option>
+          <option value="other">Other</option>
+        </select>
+        <textarea name="description" rows="3" placeholder="Describe the opportunity..." required></textarea>
+        <input type="date" name="deadline"/>
+        <input name="link" placeholder="External link (optional)"/>
+        <button class="btn btn-primary">Post</button>
+      </form>
+    </div>
+
+    <!-- My Opportunities -->
+    <div class="card">
+      <h2 class="section-title">My Postings (<%= opportunities.length %>)</h2>
+      <% if(!opportunities.length){ %><p class="text-muted small">No postings yet.</p><% } %>
+      <% opportunities.forEach(o => { %>
+      <div class="opp-mini">
+        <span class="opp-badge opp-<%= o.type %>"><%= o.type %></span>
+        <div>
+          <p class="fw-600 small"><%= o.title %></p>
+          <p class="text-muted xs-text"><i class="fas fa-users"></i> <%= o.applicants.length %> applicants</p>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+
+    <!-- Students -->
+    <div class="card">
+      <h2 class="section-title">All Students (<%= students.length %>)</h2>
+      <div class="student-list">
+        <% students.forEach(s => { %>
+        <div class="student-row">
+          <a href="/profile/<%= s._id %>"><img src="<%= s.profilePicture||'/images/default-avatar.png' %>" class="sm-avatar"/></a>
+          <div class="flex-1"><a href="/profile/<%= s._id %>" class="fw-600 small"><%= s.fullName %></a><p class="text-muted xs-text"><%= s.university %></p></div>
+          <form action="/faculty/mentor/<%= s._id %>" method="POST"><button class="btn btn-xs btn-outline">Mentor</button></form>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- Mentoring -->
+    <div class="card">
+      <h2 class="section-title">Mentoring (<%= mentoring.length %>)</h2>
+      <% if(!mentoring.length){ %><p class="text-muted small">Not mentoring anyone.</p><% } %>
+      <% mentoring.forEach(s => { %>
+      <div class="student-row">
+        <a href="/profile/<%= s._id %>"><img src="<%= s.profilePicture||'/images/default-avatar.png' %>" class="sm-avatar"/></a>
+        <div class="flex-1"><a href="/profile/<%= s._id %>" class="fw-600 small"><%= s.fullName %></a><p class="text-muted xs-text"><%= s.headline %></p></div>
+        <a href="/messages/<%= s._id %>" class="btn btn-xs btn-primary">Chat</a>
+      </div>
+      <% }) %>
+    </div>
+
+  </div>
+</div>

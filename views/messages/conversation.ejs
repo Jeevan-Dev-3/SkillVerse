@@ -1,0 +1,44 @@
+<!-- views/messages/conversation.ejs -->
+<div class="messages-layout">
+  <div class="card msg-sidebar">
+    <h2 class="section-title"><i class="fas fa-inbox"></i> Inbox</h2>
+    <a href="/messages" class="btn btn-sm btn-outline mb-12">← All Messages</a>
+    <div class="active-user">
+      <img src="<%= otherUser.profilePicture||'/images/default-avatar.png' %>" class="md-avatar"/>
+      <div>
+        <strong><%= otherUser.fullName %></strong>
+        <p class="text-muted small"><%= otherUser.headline %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card chat-window">
+    <div class="chat-header">
+      <a href="/profile/<%= otherUser._id %>">
+        <img src="<%= otherUser.profilePicture||'/images/default-avatar.png' %>" class="sm-avatar"/>
+      </a>
+      <div>
+        <a href="/profile/<%= otherUser._id %>" class="fw-600 chat-name"><%= otherUser.fullName %></a>
+        <p class="text-muted small"><%= otherUser.headline %></p>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMsgs">
+      <% if(!messages.length){ %><p class="text-muted text-center">No messages yet. Say hi! 👋</p><% } %>
+      <% messages.forEach(m => { %>
+      <div class="msg-bubble <%= m.sender._id.toString()===currentUser.id ? 'sent' : 'received' %>">
+        <div class="bubble">
+          <p><%= m.text %></p>
+          <span class="msg-time"><%= new Date(m.createdAt).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'}) %></span>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+
+    <form action="/messages/<%= otherUser._id %>/send" method="POST" class="chat-form">
+      <input name="text" placeholder="Type a message..." class="chat-input" required autocomplete="off"/>
+      <button class="btn btn-primary"><i class="fas fa-paper-plane"></i></button>
+    </form>
+  </div>
+</div>
+<script>document.getElementById('chatMsgs').scrollTop = 99999;</script>

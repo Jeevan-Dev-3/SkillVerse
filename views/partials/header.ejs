@@ -1,0 +1,58 @@
+<!-- views/partials/header.ejs -->
+<header class="navbar">
+  <div class="navbar-inner">
+
+    <a href="<%= currentUser ? '/feed' : '/' %>" class="navbar-brand">
+      <span class="brand-icon">⚡</span>
+      <span class="brand-text">Skill<strong>Verse</strong></span>
+    </a>
+
+    <% if (currentUser) { %>
+
+    <!-- Search Bar -->
+    <form action="/profile/search" method="GET" class="nav-search">
+      <i class="fas fa-search"></i>
+      <input type="text" name="q" placeholder="Search people, skills..." />
+    </form>
+
+    <!-- Nav Links -->
+    <nav class="navbar-nav">
+      <a href="/feed" class="nav-link" title="Home"><i class="fas fa-home"></i><span>Home</span></a>
+      <a href="/connections" class="nav-link" title="Network"><i class="fas fa-users"></i><span>Network</span></a>
+      <a href="/projects" class="nav-link" title="Projects"><i class="fas fa-code-branch"></i><span>Projects</span></a>
+      <a href="/skills/exchange" class="nav-link" title="Skill Exchange"><i class="fas fa-exchange-alt"></i><span>Exchange</span></a>
+      <a href="/messages" class="nav-link" title="Messages"><i class="fas fa-comment-dots"></i><span>Messages</span></a>
+      <a href="/faculty/opportunities" class="nav-link" title="Jobs"><i class="fas fa-briefcase"></i><span>Jobs</span></a>
+      <% if (currentUser.role === 'faculty') { %>
+      <a href="/faculty/dashboard" class="nav-link" title="Dashboard"><i class="fas fa-chalkboard-teacher"></i><span>Dashboard</span></a>
+      <% } %>
+      <!-- Notifications Bell -->
+      <a href="/notifications" class="nav-link notif-link" title="Notifications">
+        <span class="notif-wrap">
+          <i class="fas fa-bell"></i>
+          <% if (typeof unreadNotifications !== 'undefined' && unreadNotifications > 0) { %>
+          <span class="notif-badge"><%= unreadNotifications > 9 ? '9+' : unreadNotifications %></span>
+          <% } %>
+        </span>
+        <span>Alerts</span>
+      </a>
+    </nav>
+
+    <!-- User Menu -->
+    <div class="navbar-user">
+      <a href="/profile/<%= currentUser.id %>" class="user-pill">
+        <img src="<%= currentUser.profilePicture || '/images/default-avatar.png' %>" class="nav-avatar" alt=""/>
+        <span><%= currentUser.fullName.split(' ')[0] %></span>
+      </a>
+      <a href="/logout" class="btn btn-sm btn-outline">Sign Out</a>
+    </div>
+
+    <% } else { %>
+    <div class="navbar-guest">
+      <a href="/login" class="btn btn-outline">Sign In</a>
+      <a href="/register" class="btn btn-primary">Join Free</a>
+    </div>
+    <% } %>
+
+  </div>
+</header>

@@ -1,0 +1,121 @@
+<!-- views/skills/exchange.ejs -->
+<div class="exchange-page">
+  <div class="page-header">
+    <h1 class="page-title"><i class="fas fa-exchange-alt"></i> Skill Exchange</h1>
+    <button class="btn btn-primary" onclick="toggleEl('newExchangeForm')"><i class="fas fa-plus"></i> Offer Exchange</button>
+  </div>
+
+  <!-- Create Exchange Form -->
+  <div id="newExchangeForm" class="card hidden mb-16">
+    <h2 class="section-title">Post a Skill Exchange</h2>
+    <form action="/skills/exchange/create" method="POST" class="sub-form">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>I can teach <span class="text-primary">(Skill Offered)</span></label>
+          <input name="skillOffered" placeholder="e.g. Python, React, Figma" required/>
+        </div>
+        <div class="form-group">
+          <label>I want to learn <span class="text-accent">(Skill Wanted)</span></label>
+          <input name="skillWanted" placeholder="e.g. Machine Learning, UI Design" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description (optional)</label>
+        <textarea name="description" placeholder="Add any context or availability..." rows="2"></textarea>
+      </div>
+      <button class="btn btn-primary">Post Exchange Offer</button>
+    </form>
+  </div>
+
+  <div class="exchange-layout">
+
+    <!-- Browse Exchanges -->
+    <div class="exchange-main">
+      <div class="card filter-bar">
+        <form action="/skills/exchange" method="GET" class="filter-form">
+          <input name="skill" value="<%= skill %>" placeholder="Filter by skill..."/>
+          <button class="btn btn-outline btn-sm">Search</button>
+          <a href="/skills/exchange" class="btn btn-outline btn-sm">Clear</a>
+        </form>
+      </div>
+
+      <% if(!requests.length){ %>
+      <div class="card empty-state"><div class="empty-icon">🔄</div><p>No open exchange offers. Post yours!</p></div>
+      <% } %>
+
+      <% requests.forEach(r => { %>
+      <div class="card exchange-card">
+        <div class="exchange-header">
+          <a href="/profile/<%= r.requester._id %>">
+            <img src="<%= r.requester.profilePicture||'/images/default-avatar.png' %>" class="sm-avatar"/>
+          </a>
+          <div>
+            <a href="/profile/<%= r.requester._id %>" class="fw-600"><%= r.requester.fullName %></a>
+            <p class="text-muted small"><%= r.requester.university %></p>
+          </div>
+        </div>
+        <div class="exchange-skills">
+          <div class="exchange-offers">
+            <span class="skill-tag offers">Offers: <strong><%= r.skillOffered %></strong></span>
+          </div>
+          <div class="exchange-arrow"><i class="fas fa-arrows-alt-h"></i></div>
+          <div class="exchange-wants">
+            <span class="skill-tag wants">Wants: <strong><%= r.skillWanted %></strong></span>
+          </div>
+        </div>
+        <% if(r.description){ %><p class="text-muted small mt-8"><%= r.description %></p><% } %>
+        <div class="exchange-footer">
+          <span class="text-muted xs-text"><%= r.responses.length %> response<%= r.responses.length!==1?'s':'' %></span>
+          <button class="btn btn-sm btn-outline" onclick="toggleEl('respond-<%= r._id %>')">
+            <i class="fas fa-reply"></i> Respond
+          </button>
+        </div>
+        <div id="respond-<%= r._id %>" class="hidden mt-8">
+          <form action="/skills/exchange/<%= r._id %>/respond" method="POST" class="inline-form">
+            <input name="message" placeholder="Tell them why you're a good match..." required/>
+            <button class="btn btn-primary btn-sm">Send</button>
+          </form>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+
+    <!-- My Exchanges -->
+    <div class="exchange-sidebar">
+      <div class="card">
+        <h3 class="section-title">My Exchanges</h3>
+        <% if(!myRequests.length){ %><p class="text-muted small">None posted yet.</p><% } %>
+        <% myRequests.forEach(r => { %>
+        <div class="my-exchange-item">
+          <div class="exchange-skills-compact">
+            <span class="chip chip-green"><%= r.skillOffered %></span>
+            <i class="fas fa-exchange-alt text-muted"></i>
+            <span class="chip chip-blue"><%= r.skillWanted %></span>
+          </div>
+          <div class="my-exchange-status">
+            <span class="status-dot status-<%= r.status %>"><%= r.status %></span>
+            <% if(r.status==='matched' && r.matchedWith){ %>
+              <p class="small text-muted">Matched with <a href="/profile/<%= r.matchedWith._id %>"><%= r.matchedWith.fullName %></a></p>
+            <% } %>
+          </div>
+          <!-- Incoming responses -->
+          <% r.responses.filter(resp => resp.status==='pending').forEach(resp => { %>
+          <div class="response-item">
+            <img src="<%= resp.from?.profilePicture||'/images/default-avatar.png' %>" class="xs-avatar"/>
+            <span class="small fw-600"><%= resp.from?.fullName %></span>
+            <% if(resp.message){ %><p class="xs-text text-muted"><%= resp.message %></p><% } %>
+            <form action="/skills/exchange/<%= r._id %>/accept/<%= resp._id %>" method="POST">
+              <button class="btn btn-sm btn-primary">Accept</button>
+            </form>
+          </div>
+          <% }) %>
+          <form action="/skills/exchange/<%= r._id %>?_method=DELETE" method="POST">
+            <button class="btn btn-xs text-danger">Delete</button>
+          </form>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,46 @@
+<!-- views/profile/edit.ejs -->
+<div class="edit-page">
+  <div class="card">
+    <h1><i class="fas fa-user-edit"></i> Edit Profile</h1>
+    <% if(error){ %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <form action="/profile/<%= user._id %>/edit" method="POST" enctype="multipart/form-data">
+      <h3 class="form-section-title">Basic Info</h3>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Full Name</label><input name="fullName" value="<%= user.fullName %>" required/></div>
+        <div class="form-group"><label>Headline</label><input name="headline" value="<%= user.headline||'' %>" placeholder="e.g. Aspiring ML Engineer"/></div>
+        <div class="form-group"><label>University</label><input name="university" value="<%= user.university||'' %>"/></div>
+        <div class="form-group"><label>Location</label><input name="location" value="<%= user.location||'' %>" placeholder="e.g. Mumbai"/></div>
+      </div>
+      <div class="form-group"><label>Bio / About</label><textarea name="bio" rows="4" placeholder="Tell people about yourself..."><%= user.bio||'' %></textarea></div>
+      <div class="form-group"><label>Interests <small>(comma-separated)</small></label>
+        <input name="interests" value="<%= (user.interests||[]).join(', ') %>" placeholder="AI, Web Dev, Open Source"/>
+      </div>
+
+      <h3 class="form-section-title">Social Links</h3>
+      <div class="form-grid-3">
+        <div class="form-group"><label><i class="fab fa-github"></i> GitHub</label><input name="github" value="<%= user.socialLinks?.github||'' %>" placeholder="https://github.com/you"/></div>
+        <div class="form-group"><label><i class="fab fa-linkedin"></i> LinkedIn</label><input name="linkedin" value="<%= user.socialLinks?.linkedin||'' %>" placeholder="https://linkedin.com/in/you"/></div>
+        <div class="form-group"><label><i class="fas fa-globe"></i> Portfolio</label><input name="portfolio" value="<%= user.socialLinks?.portfolio||'' %>" placeholder="https://yoursite.com"/></div>
+      </div>
+
+      <h3 class="form-section-title">Profile Images</h3>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label>Profile Picture</label>
+          <input type="file" name="profilePicture" accept="image/*"/>
+          <div class="img-preview"><img src="<%= user.profilePicture %>" height="50" style="border-radius:50%"/></div>
+        </div>
+        <div class="form-group">
+          <label>Cover Image</label>
+          <input type="file" name="coverImage" accept="image/*"/>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="/profile/<%= user._id %>" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>

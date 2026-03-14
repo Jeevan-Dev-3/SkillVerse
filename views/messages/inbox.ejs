@@ -1,0 +1,20 @@
+<!-- views/messages/inbox.ejs -->
+<div class="messages-layout">
+  <div class="card msg-sidebar">
+    <h2 class="section-title"><i class="fas fa-inbox"></i> Inbox</h2>
+    <% if(!conversations.length){ %><p class="text-muted small">No messages yet.</p><% } %>
+    <% conversations.forEach(c => { %>
+    <a href="/messages/<%= c.user._id %>" class="conv-item">
+      <div class="conv-avatar-wrap">
+        <img src="<%= c.user.profilePicture||'/images/default-avatar.png' %>" class="md-avatar"/>
+        <% if(c.unread){ %><span class="unread-dot"><%= c.unread %></span><% } %>
+      </div>
+      <div class="conv-body">
+        <strong><%= c.user.fullName %></strong>
+        <p class="conv-preview"><%= c.lastMessage.text.substring(0,45) %><%= c.lastMessage.text.length>45?'…':'' %></p>
+      </div>
+    </a>
+    <% }) %>
+  </div>
+  <div class="card msg-placeholder"><p class="text-muted">← Select a conversation</p></div>
+</div>
